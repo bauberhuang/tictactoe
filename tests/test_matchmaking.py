@@ -24,6 +24,7 @@ class MatchmakingTests(unittest.TestCase):
         app_module.players_by_sid.clear()
         app_module.matches.clear()
         app_module.completed_matches.clear()
+        app_module.admin_clients.clear()
 
     def tearDown(self):
         app_module.socketio.emit = self.original_emit
@@ -32,6 +33,7 @@ class MatchmakingTests(unittest.TestCase):
         app_module.players_by_sid.clear()
         app_module.matches.clear()
         app_module.completed_matches.clear()
+        app_module.admin_clients.clear()
 
     def _register_players(self, players):
         for player in players:
@@ -81,6 +83,20 @@ class MatchmakingTests(unittest.TestCase):
         ]
         self.assertEqual(len(bye_events), 1)
         self.assertEqual(bye_events[0][2], bye_player.sid)
+
+    def test_admin_state_shows_qr_without_active_matches(self):
+        """QR code visibility should depend only on active matches."""
+        app_module.completed_matches.append(
+            {"match_id": "m1", "pair": "A vs B", "winner": "A"}
+        )
+        app_module.admin_clients.add("admin-sid")
+
+        app_module.broadcast_admin_state()
+
+        admin_events = [event for event in self.emitted if event[0] == "admin_state"]
+        self.assertTrue(admin_events, "Expected an admin_state payload to be emitted")
+        latest_payload = admin_events[-1][1]
+        self.assertTrue(latest_payload.get("show_qr"))
 
 
 if __name__ == "__main__":

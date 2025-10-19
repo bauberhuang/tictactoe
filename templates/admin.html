@@ -6,7 +6,6 @@
     <title>管理パネル - むげん〇✕ゲーム</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
     <script src="https://cdn.socket.io/4.5.4/socket.io.min.js" integrity="sha384-xmVGrZIBXh7kj2r90oCbGyF/F7fs/3Gzdh0dX8GZFODdgNpTi27C/7fyqCk41Z1T" crossorigin="anonymous"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha512-HS0dt/8GvZEt3G5UpiRaY1oWXcnZ6+QcmGeXgnz9K/Y/xFdVtOfvtTDHkJ/xZBwbNG0Ax7Anxr1j7xPe7+G4BQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   </head>
   <body>
     <header>
@@ -20,8 +19,14 @@
     <main class="main-card">
       <section id="qr-section">
         <h2 class="section-title">参加用QRコード</h2>
-        <div class="qr-box">
-          <div id="qr-code"></div>
+        <div class="qr-box hidden">
+          <img
+            id="qr-image"
+            src="{{ url_for('static', filename='qr.png') }}"
+            alt="参加用QRコード"
+            decoding="async"
+            loading="lazy"
+          />
         </div>
         <p id="connected-count">いま参加している人: 0人</p>
         <button id="start-match">1vs1 マッチング開始</button>

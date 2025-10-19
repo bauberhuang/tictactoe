@@ -3,6 +3,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const socket = io();
 
   const qrBox = document.querySelector('.qr-box');
+  const qrImage = document.getElementById('qr-image');
   const startButton = document.getElementById('start-match');
   const waitingList = document.getElementById('waiting-list');
   const activeMatches = document.getElementById('active-matches');
@@ -14,15 +15,52 @@ document.addEventListener('DOMContentLoaded', () => {
   const viewerTurn = document.getElementById('viewer-turn');
   const viewerAlert = document.getElementById('viewer-alert');
 
-  const joinUrl = `${window.location.origin}/`;
-  const qr = new QRCode(document.getElementById('qr-code'), {
-    text: joinUrl,
-    width: 260,
-    height: 260,
-    colorDark: '#1a446b',
-    colorLight: '#f2f7fa',
-    correctLevel: QRCode.CorrectLevel.H,
-  });
+  let wantQrVisible = true;
+  let qrAvailable = false;
+
+  const updateQrVisibility = () => {
+    if (!qrBox) {
+      return;
+    }
+    const shouldShow = wantQrVisible && qrAvailable;
+    if (shouldShow) {
+      qrBox.classList.remove('hidden');
+      if (qrImage) {
+        qrImage.classList.remove('hidden');
+      }
+    } else {
+      qrBox.classList.add('hidden');
+      if (qrImage) {
+        qrImage.classList.add('hidden');
+      }
+    }
+  };
+
+  if (qrImage) {
+    const markAvailable = () => {
+      qrAvailable = true;
+      updateQrVisibility();
+    };
+
+    const markUnavailable = () => {
+      qrAvailable = false;
+      updateQrVisibility();
+    };
+
+    qrImage.addEventListener('load', markAvailable);
+    qrImage.addEventListener('error', markUnavailable);
+
+    if (qrImage.complete) {
+      if (qrImage.naturalWidth > 0) {
+        markAvailable();
+      } else {
+        markUnavailable();
+      }
+    }
+  } else {
+    qrAvailable = false;
+    updateQrVisibility();
+  }
 
   let currentMatchId = null;
   let viewerState = new Array(9).fill('');
@@ -121,11 +159,8 @@ document.addEventListener('DOMContentLoaded', () => {
       viewerState = new Array(9).fill('');
       renderViewerBoard();
     }
-    if (data.show_qr) {
-      qrBox.classList.remove('hidden');
-    } else {
-      qrBox.classList.add('hidden');
-    }
+    wantQrVisible = Boolean(data.show_qr);
+    updateQrVisibility();
   });
 
   socket.on('board_update', (data) => {

@@ -86,7 +86,7 @@ def broadcast_admin_state() -> None:
         "waiting": [player.name for player in waiting_players],
         "active_matches": active_matches,
         "completed": completed_matches,
-        "show_qr": not matches and not completed_matches,
+        "show_qr": not matches,
     }
 
     for sid in list(admin_clients):
