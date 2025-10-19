@@ -274,7 +274,20 @@ def apply_move(match: Match, player_id: str, position: int) -> bool:
     # Remove the oldest move if the grid is full before placing a new symbol.
     filled_cells = sum(1 for cell in match.board if cell)
     if filled_cells == 9 and match.moves:
-        oldest_move = match.moves.popleft()
+        # Remove the oldest move made by the active player so their tokens cycle.
+        oldest_index = None
+        for index, move in enumerate(match.moves):
+            if move["player"] == player_id:
+                oldest_index = index
+                break
+
+        if oldest_index is None:
+            oldest_move = match.moves.popleft()
+        else:
+            moves_list = list(match.moves)
+            oldest_move = moves_list.pop(oldest_index)
+            match.moves = deque(moves_list)
+
         match.board[oldest_move["position"]] = None
 
     if match.board[position] is not None:

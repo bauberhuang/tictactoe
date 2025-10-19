@@ -32,21 +32,29 @@ class GameLogicTests(unittest.TestCase):
             player_id = "p1" if index % 2 == 0 else "p2"
             self.assertTrue(apply_move(self.match, player_id, position))
         next_player = self.match.turn
-        self.assertTrue(apply_move(self.match, next_player, 0))
+        existing_positions = [
+            move["position"] for move in self.match.moves if move["player"] == next_player
+        ]
+        self.assertTrue(existing_positions)
+        earliest_same_position = existing_positions[0]
+        self.assertTrue(apply_move(self.match, next_player, earliest_same_position))
+
         counts = sum(cell is not None for cell in self.match.board)
         self.assertEqual(counts, 9)
-        # The newest symbol should belong to the player who just moved.
+
         expected_symbol = "〇" if next_player == "p1" else "✕"
-        self.assertEqual(self.match.board[0], expected_symbol)
+        self.assertEqual(self.match.board[earliest_same_position], expected_symbol)
+
         o_count = self.match.board.count("〇")
         x_count = self.match.board.count("✕")
         self.assertEqual(o_count + x_count, 9)
-        if next_player == "p1":
-            self.assertEqual(o_count, 5)
-            self.assertEqual(x_count, 4)
-        else:
-            self.assertEqual(o_count, 4)
-            self.assertEqual(x_count, 5)
+
+        updated_positions = [
+            move["position"] for move in self.match.moves if move["player"] == next_player
+        ]
+        self.assertEqual(len(updated_positions), len(existing_positions))
+        self.assertEqual(updated_positions[-1], earliest_same_position)
+        self.assertNotIn(earliest_same_position, updated_positions[:-1])
 
     def test_evaluate_winner_detects_line(self):
         """Detect a winner when three marks align."""
