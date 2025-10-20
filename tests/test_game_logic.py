@@ -25,58 +25,71 @@ class GameLogicTests(unittest.TestCase):
         self.assertFalse(apply_move(self.match, "p1", 1))
         self.assertTrue(apply_move(self.match, "p2", 1))
 
-    def test_oldest_move_removed_when_board_full(self):
-        """When all cells are filled, the oldest mark disappears before the next move."""
-        sequence = [0, 1, 2, 3, 4, 5, 6, 7]
-        for index, position in enumerate(sequence):
-            player_id = "p1" if index % 2 == 0 else "p2"
+    def test_fourth_move_recycles_oldest_mark(self):
+        """A player cannot keep more than three marks on the board."""
+        sequence = [
+            ("p1", 0),
+            ("p2", 3),
+            ("p1", 1),
+            ("p2", 4),
+            ("p1", 2),
+            ("p2", 5),
+        ]
+        for player_id, position in sequence:
             self.assertTrue(apply_move(self.match, player_id, position))
 
-        self.assertTrue(apply_move(self.match, "p1", 8))
+        self.assertTrue(apply_move(self.match, "p1", 6))
 
-        # The newest move should remain, but the player's oldest prior mark should vanish.
-        self.assertEqual(self.match.board[8], "〇")
         self.assertIsNone(self.match.board[0])
+        self.assertEqual(self.match.board[6], "〇")
 
-        counts = sum(cell is not None for cell in self.match.board)
-        self.assertEqual(counts, 8)
+        positions_for_p1 = [
+            move["position"] for move in self.match.moves if move["player"] == "p1"
+        ]
+        self.assertEqual(sorted(positions_for_p1), [1, 2, 6])
 
-        positions_for_p1 = [move["position"] for move in self.match.moves if move["player"] == "p1"]
-        self.assertNotIn(0, positions_for_p1)
-        self.assertIn(8, positions_for_p1)
-
-        # The next player should see an empty space available for their move.
-        self.assertEqual(self.match.turn, "p2")
-
-    def test_board_recycles_marks_each_time_it_fills(self):
-        """After every full board, the mover's oldest prior mark should disappear."""
-        open_slots = []
-        sequence = [0, 1, 2, 3, 4, 5, 6, 7, 8]
-
-        # First time the board fills, p1 should lose their earliest mark.
-        for index, position in enumerate(sequence):
-            player_id = "p1" if index % 2 == 0 else "p2"
+    def test_player_cannot_take_occupied_square(self):
+        """Removing an old mark doesn't allow taking an opponent's square."""
+        opening = [
+            ("p1", 0),
+            ("p2", 3),
+            ("p1", 1),
+            ("p2", 4),
+            ("p1", 2),
+        ]
+        for player_id, position in opening:
             self.assertTrue(apply_move(self.match, player_id, position))
 
-        open_slots.append(self.match.board.index(None))
-        self.assertEqual(self.match.turn, "p2")
+        self.assertTrue(apply_move(self.match, "p2", 5))
 
-        # p2 now fills the board and should have their earliest prior mark removed.
-        self.assertTrue(apply_move(self.match, "p2", open_slots[-1]))
-        open_slots.append(self.match.board.index(None))
-        self.assertEqual(self.match.turn, "p1")
+        self.assertFalse(apply_move(self.match, "p1", 3))
+        self.assertEqual(self.match.board[3], "✕")
 
-        # Fill the grid one more time to ensure recycling continues to work.
-        self.assertTrue(apply_move(self.match, "p1", open_slots[-1]))
+        positions_for_p1 = [
+            move["position"] for move in self.match.moves if move["player"] == "p1"
+        ]
+        self.assertEqual(sorted(positions_for_p1), [0, 1, 2])
 
-        # There must always be exactly one empty cell available after the removal.
-        empty_count = sum(cell is None for cell in self.match.board)
-        self.assertEqual(empty_count, 1)
+    def test_player_can_reuse_removed_square(self):
+        """A player may place the new mark on the space that just vanished."""
+        sequence = [
+            ("p1", 0),
+            ("p2", 3),
+            ("p1", 1),
+            ("p2", 4),
+            ("p1", 2),
+            ("p2", 5),
+        ]
+        for player_id, position in sequence:
+            self.assertTrue(apply_move(self.match, player_id, position))
 
-        # Each stored move should correspond to an occupied cell.
-        active_positions = {move["position"] for move in self.match.moves}
-        expected_positions = {idx for idx, cell in enumerate(self.match.board) if cell is not None}
-        self.assertSetEqual(active_positions, expected_positions)
+        self.assertTrue(apply_move(self.match, "p1", 0))
+
+        self.assertEqual(self.match.board[0], "〇")
+        positions_for_p1 = [
+            move["position"] for move in self.match.moves if move["player"] == "p1"
+        ]
+        self.assertEqual(sorted(positions_for_p1), [0, 1, 2])
 
     def test_evaluate_winner_detects_line(self):
         """Detect a winner when three marks align."""
