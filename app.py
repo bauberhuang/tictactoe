@@ -1,6 +1,6 @@
 import uuid
 from collections import deque
-from typing import Dict, List, Optional, Set
+from typing import Any, Dict, List, Optional, Set
 
 from flask import Flask, render_template, request
 from flask_socketio import SocketIO, join_room
@@ -91,6 +91,22 @@ def broadcast_admin_state() -> None:
 
     for sid in list(admin_clients):
         socketio.emit("admin_state", payload, room=sid)
+
+
+def build_board_payload(match: Match) -> Dict[str, Any]:
+    """Construct the payload for a board update."""
+    move_order = [0] * 9
+    for index, move in enumerate(match.moves):
+        move_order[move["position"]] = index + 1
+
+    return {
+        "match_id": match.id,
+        "board": [cell or "" for cell in match.board],
+        "turn": match.player_map[match.turn]["name"],
+        "turn_id": match.turn,
+        "players": [match.player_map[pid]["name"] for pid in match.player_ids],
+        "move_order": move_order,
+    }
 
 
 def cleanup_player(player: Player) -> None:
@@ -250,15 +266,7 @@ def start_matching(_: Dict) -> None:
             room=player_two.sid,
         )
         socketio.emit(
-            "board_update",
-            {
-                "match_id": match.id,
-                "board": [cell or "" for cell in match.board],
-                "turn": match.player_map[match.turn]["name"],
-                "turn_id": match.turn,
-                "players": [match.player_map[pid]["name"] for pid in match.player_ids],
-            },
-            room=match.id,
+            "board_update", build_board_payload(match), room=match.id
         )
 
     broadcast_admin_state()
@@ -336,17 +344,7 @@ def make_move(data: Dict[str, str]) -> None:
         socketio.emit("move_rejected", {}, room=sid)
         return
 
-    socketio.emit(
-        "board_update",
-        {
-            "match_id": match.id,
-            "board": [cell or "" for cell in match.board],
-            "turn": match.player_map[match.turn]["name"],
-            "turn_id": match.turn,
-            "players": [match.player_map[pid]["name"] for pid in match.player_ids],
-        },
-        room=match.id,
-    )
+    socketio.emit("board_update", build_board_payload(match), room=match.id)
 
     winner_symbol = evaluate_winner(match)
     if winner_symbol:
@@ -403,13 +401,7 @@ def watch_match(data: Dict[str, str]) -> None:
     join_room(match_id, sid=sid)
     socketio.emit(
         "board_update",
-        {
-            "match_id": match.id,
-            "board": [cell or "" for cell in match.board],
-            "turn": match.player_map[match.turn]["name"],
-            "turn_id": match.turn,
-            "players": [match.player_map[pid]["name"] for pid in match.player_ids],
-        },
+        build_board_payload(match),
         room=sid,
     )
 

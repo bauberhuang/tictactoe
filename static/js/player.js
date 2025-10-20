@@ -23,7 +23,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let playerName = '';
   let currentMatchId = null;
   let yourTurn = false;
-  let boardState = new Array(9).fill('');
+  let boardState = Array.from({ length: 9 }, () => ({ value: '', order: 0 }));
 
   // Utility function to toggle UI blocks.
   const toggleSection = (element, visible) => {
@@ -42,15 +42,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const renderBoard = () => {
     boardElement.innerHTML = '';
-    boardState.forEach((value, index) => {
+    boardState.forEach((cellState, index) => {
       const cell = document.createElement('div');
       cell.className = 'board-cell';
-      cell.textContent = value;
-      if (!yourTurn || value) {
+      cell.textContent = cellState.value;
+      if (cellState.order) {
+        const tier = Math.min(cellState.order, 3);
+        cell.classList.add(`move-order-${tier}`);
+        cell.dataset.moveOrder = cellState.order;
+      }
+      if (!yourTurn || cellState.value) {
         cell.classList.add('disabled');
       }
       cell.addEventListener('click', () => {
-        if (!yourTurn || boardState[index]) {
+        if (!yourTurn || boardState[index].value) {
           return;
         }
         setMoveFeedback('');
@@ -71,7 +76,7 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   const resetGameView = () => {
-    boardState = new Array(9).fill('');
+    boardState = Array.from({ length: 9 }, () => ({ value: '', order: 0 }));
     renderBoard();
     setMoveFeedback('');
     updateTurnLabel();
@@ -125,7 +130,7 @@ document.addEventListener('DOMContentLoaded', () => {
     toggleSection(waitingSection, false);
     toggleSection(gameSection, true);
     toggleSection(resultSection, false);
-    boardState = new Array(9).fill('');
+    boardState = Array.from({ length: 9 }, () => ({ value: '', order: 0 }));
     renderBoard();
     updateTurnLabel();
   });
@@ -134,7 +139,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!currentMatchId || (data.match_id && data.match_id !== currentMatchId)) {
       return;
     }
-    boardState = data.board || new Array(9).fill('');
+    const moveOrder = data.move_order || [];
+    const incomingBoard = data.board || [];
+    boardState = Array.from({ length: 9 }, (_, index) => ({
+      value: incomingBoard[index] || '',
+      order: moveOrder[index] || 0,
+    }));
     yourTurn = data.turn_id === playerId;
     renderBoard();
     updateTurnLabel();

@@ -62,14 +62,19 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   let currentMatchId = null;
-  let viewerState = new Array(9).fill('');
+  let viewerState = Array.from({ length: 9 }, () => ({ value: '', order: 0 }));
 
   const renderViewerBoard = () => {
     viewerBoard.innerHTML = '';
-    viewerState.forEach((value) => {
+    viewerState.forEach((cellState) => {
       const cell = document.createElement('div');
       cell.className = 'board-cell disabled';
-      cell.textContent = value;
+      cell.textContent = cellState.value;
+      if (cellState.order) {
+        const tier = Math.min(cellState.order, 3);
+        cell.classList.add(`move-order-${tier}`);
+        cell.dataset.moveOrder = cellState.order;
+      }
       viewerBoard.appendChild(cell);
     });
   };
@@ -155,7 +160,7 @@ document.addEventListener('DOMContentLoaded', () => {
       currentMatchId = null;
       viewerLabel.textContent = '試合を選ぶとここに表示されます。';
       viewerTurn.textContent = '';
-      viewerState = new Array(9).fill('');
+      viewerState = Array.from({ length: 9 }, () => ({ value: '', order: 0 }));
       renderViewerBoard();
     }
     wantQrVisible = Boolean(data.show_qr);
@@ -167,7 +172,12 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
     currentMatchId = data.match_id;
-    viewerState = data.board || new Array(9).fill('');
+    const moveOrder = data.move_order || [];
+    const incomingBoard = data.board || [];
+    viewerState = Array.from({ length: 9 }, (_, index) => ({
+      value: incomingBoard[index] || '',
+      order: moveOrder[index] || 0,
+    }));
     viewerTurn.textContent = `ただいま ${data.turn} さんのばん`;
     viewerAlert.classList.add('hidden');
     renderViewerBoard();
