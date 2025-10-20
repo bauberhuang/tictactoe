@@ -271,24 +271,23 @@ def apply_move(match: Match, player_id: str, position: int) -> bool:
     if match.turn != player_id:
         return False
 
-    if match.board[position] is not None:
+    symbol = match.player_map[player_id]["symbol"]
+    player_moves = [move for move in match.moves if move["player"] == player_id]
+    oldest_move = player_moves[0] if len(player_moves) >= 3 else None
+
+    # A move is only valid if the destination is empty or will be cleared by
+    # recycling the player's oldest mark.
+    if match.board[position] is not None and not (
+        oldest_move and oldest_move["position"] == position
+    ):
         return False
 
-    symbol = match.player_map[player_id]["symbol"]
+    if oldest_move:
+        match.board[oldest_move["position"]] = None
+        match.moves.remove(oldest_move)
+
     match.board[position] = symbol
     match.moves.append({"player": player_id, "position": position})
-
-    # If this move filled the board, remove the active player's oldest previous mark.
-    if all(cell is not None for cell in match.board):
-        # Iterate over every move except the one that was just appended to avoid
-        # undoing the current placement. ``deque.remove`` will delete the first
-        # matching entry, so iterating in order guarantees we drop the oldest
-        # mark for the active player.
-        for previous_move in list(match.moves)[:-1]:
-            if previous_move["player"] == player_id:
-                match.board[previous_move["position"]] = None
-                match.moves.remove(previous_move)
-                break
 
     # Switch turn.
     other_player = next(pid for pid in match.player_ids if pid != player_id)
