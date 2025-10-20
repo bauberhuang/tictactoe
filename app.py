@@ -271,18 +271,24 @@ def apply_move(match: Match, player_id: str, position: int) -> bool:
     if match.turn != player_id:
         return False
 
-    # Remove the oldest move if the grid is full before placing a new symbol.
-    filled_cells = sum(1 for cell in match.board if cell)
-    if filled_cells == 9 and match.moves:
-        oldest_move = match.moves.popleft()
-        match.board[oldest_move["position"]] = None
-
     if match.board[position] is not None:
         return False
 
     symbol = match.player_map[player_id]["symbol"]
     match.board[position] = symbol
     match.moves.append({"player": player_id, "position": position})
+
+    # If this move filled the board, remove the active player's oldest previous mark.
+    if all(cell is not None for cell in match.board):
+        # Iterate over every move except the one that was just appended to avoid
+        # undoing the current placement. ``deque.remove`` will delete the first
+        # matching entry, so iterating in order guarantees we drop the oldest
+        # mark for the active player.
+        for previous_move in list(match.moves)[:-1]:
+            if previous_move["player"] == player_id:
+                match.board[previous_move["position"]] = None
+                match.moves.remove(previous_move)
+                break
 
     # Switch turn.
     other_player = next(pid for pid in match.player_ids if pid != player_id)
