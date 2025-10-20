@@ -6,6 +6,9 @@
   --navy: #1a446b;
   --soft-gray: #f2f7fa;
   --accent: #f9b6c1;
+  --move-one: #d86a6a;
+  --move-two: #6a94d8;
+  --move-three: #6ac49b;
 }
 
 * {
@@ -107,9 +110,10 @@ input[type="text"] {
   font-size: 1.1rem;
 }
 
+
 .board {
   display: grid;
-  grid-template-columns: repeat(3, minmax(80px, 1fr));
+  grid-template-columns: repeat(3, minmax(90px, 1fr));
   gap: 0.6rem;
   margin-top: 1.5rem;
 }
@@ -117,15 +121,17 @@ input[type="text"] {
 .board-cell {
   background: var(--soft-gray);
   border-radius: 20px;
-  padding: 2.5rem 0;
   text-align: center;
   font-size: 3rem;
   font-weight: 700;
   cursor: pointer;
-  transition: transform 0.2s ease, background 0.2s ease;
+  transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
   display: flex;
   align-items: center;
   justify-content: center;
+  aspect-ratio: 1;
+  min-height: 90px;
+  color: var(--navy);
 }
 
 .board-cell:hover {
@@ -135,9 +141,20 @@ input[type="text"] {
 
 .board-cell.disabled {
   cursor: default;
-  opacity: 0.6;
   transform: none;
   background: #e3eef5;
+}
+
+.board-cell.move-order-1 {
+  color: var(--move-one);
+}
+
+.board-cell.move-order-2 {
+  color: var(--move-two);
+}
+
+.board-cell.move-order-3 {
+  color: var(--move-three);
 }
 
 .status-label {
