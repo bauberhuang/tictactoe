@@ -10,8 +10,6 @@ This project delivers the "infinite" tic tac toe experience requested: players j
 ## Installation
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate  # On Windows use: .venv\\Scripts\\activate
 pip install -r requirements.txt
 ```
 
