@@ -71,8 +71,8 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
     turnLabel.textContent = yourTurn
-      ? 'いまはあなたのばん！'
-      : 'あいてのばんだよ。ちょっとまってね。';
+      ? 'あんたの番よ！'
+      : '相手の番だよ。ちょっとまってね。';
   };
 
   const resetGameView = () => {
@@ -85,7 +85,7 @@ document.addEventListener('DOMContentLoaded', () => {
   joinButton.addEventListener('click', () => {
     const trimmed = nameInput.value.trim();
     if (!trimmed) {
-      joinError.textContent = 'なまえを入力してね。';
+      joinError.textContent = '本当の名前を入力してね。';
       joinError.classList.remove('hidden');
       return;
     }
@@ -103,7 +103,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   socket.on('lobby_status', (data) => {
-    lobbyCount.textContent = `いま参加している人: ${data.count}人`;
+    lobbyCount.textContent = `今参加している人: ${data.count}人`;
   });
 
   socket.on('join_error', (data) => {
@@ -159,18 +159,18 @@ document.addEventListener('DOMContentLoaded', () => {
       resultMessage.textContent = 'やった！待っているだけで勝ちになったよ。';
     } else if (data.outcome === 'win') {
       if (data.by_disconnect) {
-        resultMessage.textContent = `${data.opponent || 'あいて'}がいなくなって勝ちだよ。`;
+        resultMessage.textContent = `${data.opponent || '相手'}がいなくなって勝ちだよ。`;
       } else {
         resultMessage.textContent = `${data.opponent}に勝ったよ！おめでとう！`;
       }
     } else if (data.outcome === 'lose') {
       if (data.by_disconnect) {
-        resultMessage.textContent = '通信がきれてしまったみたい。もういちどチャレンジしてね。';
+        resultMessage.textContent = '通信が切れてしまったみたい。もう一度チャレンジしてね。';
       } else {
-        resultMessage.textContent = `${data.opponent || 'あいて'}にまけちゃった。つぎは勝とう！`;
+        resultMessage.textContent = `${data.opponent || '相手'}に負けちゃった。つぎは勝とう！`;
       }
     } else {
-      resultMessage.textContent = 'けっかを受け取りました。';
+      resultMessage.textContent = '結果を受け取りました。';
     }
     yourTurn = false;
     currentMatchId = null;
