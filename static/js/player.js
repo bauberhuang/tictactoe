@@ -1,7 +1,7 @@
 // Player client logic for the endless tic tac toe experience.
 document.addEventListener('DOMContentLoaded', () => {
-  const socket = io();
-
+  const socket = io("/ttt");
+  
   const guideSection = document.getElementById('guide-section');
   const waitingSection = document.getElementById('waiting-section');
   const gameSection = document.getElementById('game-section');

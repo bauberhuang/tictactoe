@@ -1,6 +1,6 @@
 // Admin dashboard controls for matchmaking and live viewing.
 document.addEventListener('DOMContentLoaded', () => {
-  const socket = io();
+  const socket = io("/ttt");
   const qrBox = document.querySelector('.qr-box');
   const qrImage = document.getElementById('qr-image');
   const startButton = document.getElementById('start-match');
