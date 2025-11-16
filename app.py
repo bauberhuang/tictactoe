@@ -410,7 +410,6 @@ if __name__ == "__main__":
     socketio.run(
         app,
         host="0.0.0.0",
-        port=443,
-        ssl_context=("pem/godka.net_bundle.crt", "pem/godka.net.key")
+        port=8000
     )
 

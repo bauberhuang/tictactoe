@@ -4,13 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>管理パネル - むげん〇✕ゲーム</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+    <link rel="stylesheet" href="/ttt{{ url_for('static', filename='css/style.css') }}" />
     <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
   </head>
   <body>
     <header>
       <div class="logo">
-        <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="ロゴ" />
+        <img src="/ttt{{ url_for('static', filename='img/logo.svg') }}" alt="ロゴ" />
         <span>管理パネル</span>
       </div>
       <p class="small-text">ここからプレイヤーをマッチングしましょう。</p>
@@ -22,7 +22,7 @@
         <div class="qr-box">
           <img
             id="qr-image"
-            src="{{ url_for('static', filename='qrcode_chrome.png') }}"
+            src="/ttt{{ url_for('static', filename='qrcode_chrome.png') }}"
             alt="参加用QRコード"
             decoding="async"
             loading="lazy"
@@ -58,6 +58,6 @@
       </section>
     </main>
 
-    <script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+    <script src="/ttt{{ url_for('static', filename='js/admin.js') }}"></script>
   </body>
 </html>
