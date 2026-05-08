@@ -51,6 +51,10 @@ completed_matches: List[Dict[str, str]] = []
 admin_clients: Set[str] = set()
 
 
+@app.route("/favicon.ico")
+def favicon():
+    return app.send_static_file("img/logo.svg")
+
 @app.route("/")
 def home() -> str:
     """Serve the player lobby page."""
